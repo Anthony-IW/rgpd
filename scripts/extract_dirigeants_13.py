@@ -22,7 +22,7 @@ _last = 0.0
 def get(params):
     global _last
     url = API + "?" + urllib.parse.urlencode(params)
-    for attempt in range(8):
+    for attempt in range(40):
         wait = MIN_INTERVAL - (time.time() - _last)
         if wait > 0:
             time.sleep(wait)
@@ -33,9 +33,9 @@ def get(params):
         except urllib.error.HTTPError as e:
             if e.code == 400:
                 return None
-            time.sleep(2 ** attempt)
+            time.sleep(min(60, 2 ** attempt))
         except Exception:
-            time.sleep(2 ** attempt)
+            time.sleep(min(60, 2 ** attempt))
     raise RuntimeError("échec : " + url)
 
 
@@ -75,6 +75,8 @@ def main():
             t = total({**base, "code_postal": cp})
             if t:
                 cps[cp] = t
+            if n % 100 == 99:
+                print(f"scan codes postaux : {cp} ({len(cps)} trouvés)", flush=True)
         json.dump(cps, open(cp_file, "w"), indent=1)
     print(f"{len(cps)} codes postaux, {sum(cps.values())} correspondances", flush=True)
 
