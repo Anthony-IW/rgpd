@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Extractions de données personnelles (dirigeants) : ne jamais versionner
+data/
